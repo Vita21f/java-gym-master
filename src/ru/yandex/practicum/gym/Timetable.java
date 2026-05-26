@@ -3,11 +3,10 @@ package ru.yandex.practicum.gym;
 import java.util.*;
 
 public class Timetable {
-    private Map<DayOfWeek, Map<TimeOfDay, Set<String>>> timetable = new HashMap<>();
+    private Map<DayOfWeek, Map<TimeOfDay, Set<TrainingSession>>> timetable = new HashMap<>();
     private Map<Coach, Integer> coachSessionCount = new HashMap<>();
 
-
-    Comparator<TimeOfDay> timeOfDayComparator = new Comparator<TimeOfDay>() {
+    Comparator<TimeOfDay> timeOfDayComparator = new Comparator<>() {
         @Override
         public int compare(TimeOfDay o1, TimeOfDay o2) {
             int hour1 = o1.getHours();
@@ -29,26 +28,24 @@ public class Timetable {
         DayOfWeek dayOfWeek = trainingSession.getDayOfWeek();
         TimeOfDay timeOfDay = trainingSession.getTimeOfDay();
         Group group = trainingSession.getGroup();
-        String groupTitle = group.getTitle();
 
         if (!timetable.containsKey(dayOfWeek)) {
             timetable.put(dayOfWeek, new TreeMap<>(timeOfDayComparator));
         }
 
-        Map<TimeOfDay, Set<String>> dayMap = timetable.get(dayOfWeek);
+        Map<TimeOfDay, Set<TrainingSession>> dayMap = timetable.get(dayOfWeek);
         if (!dayMap.containsKey(timeOfDay)) {
             dayMap.put(timeOfDay, new HashSet<>());
         }
-        Set<String> timeSet = dayMap.get(timeOfDay);
+        Set<TrainingSession> timeSet = dayMap.get(timeOfDay);
 
-        timeSet.add(groupTitle);
+        timeSet.add(trainingSession);
 
         Coach coach = trainingSession.getCoach();
         coachSessionCount.put(coach, coachSessionCount.getOrDefault(coach, 0) + 1);
-
     }
 
-    public Map<TimeOfDay, Set<String>> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
+    public Map<TimeOfDay, Set<TrainingSession>> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
         if (!timetable.containsKey(dayOfWeek)) {
             return new TreeMap<>(timeOfDayComparator);
         } else {
@@ -56,9 +53,15 @@ public class Timetable {
         }
     }
 
-    public Set<String> getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
-        Map<TimeOfDay, Set<String>> dayMapWithoutSort = new HashMap<>(timetable.get(dayOfWeek));
-        return dayMapWithoutSort.get(timeOfDay);
+    public Set<TrainingSession> getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
+        if (!timetable.containsKey(dayOfWeek)) {
+            return new HashSet<>();
+        }
+        Map<TimeOfDay, Set<TrainingSession>> dayMap = timetable.get(dayOfWeek);
+        if (!dayMap.containsKey(timeOfDay)) {
+            return new HashSet<>();
+        }
+        return dayMap.get(timeOfDay);
     }
 
     public ArrayList<AbstractMap.SimpleEntry<Coach, Integer>> getCountByCoaches() {
@@ -80,3 +83,4 @@ public class Timetable {
     }
 
 }
+

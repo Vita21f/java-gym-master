@@ -19,11 +19,11 @@ public class TimetableTest {
         timetable.addNewTrainingSession(singleTrainingSession);
 
 
-        Map<TimeOfDay, Set<String>> mondaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.MONDAY);
+        Map<TimeOfDay, Set<TrainingSession>> mondaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.MONDAY);
         assertEquals(1, mondaySessions.size()); // За понедельник — одно занятие
         assertTrue(mondaySessions.containsKey(new TimeOfDay(13, 0)));
 
-        Map<TimeOfDay, Set<String>> tuesdaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.TUESDAY);
+        Map<TimeOfDay, Set<TrainingSession>> tuesdaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.TUESDAY);
         assertTrue(tuesdaySessions.isEmpty()); // За вторник — занятий нет
     }
 
@@ -51,36 +51,36 @@ public class TimetableTest {
         timetable.addNewTrainingSession(saturdayChildTrainingSession);
 
 
-        Map<TimeOfDay, Set<String>> mondaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.MONDAY);
+        Map<TimeOfDay, Set<TrainingSession>> mondaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.MONDAY);
         assertEquals(1, mondaySessions.size()); // За понедельник — одно занятие
         assertTrue(mondaySessions.containsKey(new TimeOfDay(13, 0)));
 
-        Map<TimeOfDay, Set<String>> thursdaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.THURSDAY);
+        Map<TimeOfDay, Set<TrainingSession>> thursdaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.THURSDAY);
         assertEquals(2, thursdaySessions.size()); // За четверг — два занятия
         assertTrue(thursdaySessions.containsKey(new TimeOfDay(13, 0)));
         assertTrue(thursdaySessions.containsKey(new TimeOfDay(20, 0)));
 
-        Map<TimeOfDay, Set<String>> tuesdaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.TUESDAY);
+        Map<TimeOfDay, Set<TrainingSession>> tuesdaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.TUESDAY);
         assertTrue(tuesdaySessions.isEmpty()); // За вторник — занятий нет
     }
 
     @Test
     void testGetTrainingSessionsForDayAndTime() {
         Timetable timetable = new Timetable();
+
         Group group = new Group("Акробатика для детей", Age.CHILD, 60);
         Coach coach = new Coach("Васильев", "Николай", "Сергеевич");
+        TimeOfDay time = new TimeOfDay(13, 0);
         TrainingSession singleTrainingSession = new TrainingSession(group, coach,
-                DayOfWeek.MONDAY, new TimeOfDay(13, 0));
+                DayOfWeek.MONDAY, time);
+
         timetable.addNewTrainingSession(singleTrainingSession);
+        TimeOfDay timeWithoutSession = new TimeOfDay(14, 0);
 
+        Set<TrainingSession> mondaySession = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, time);
 
-        Set<String> resultAt1300 = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, new TimeOfDay(13, 0));
-        assertNotNull(resultAt1300);
-        assertEquals(1, resultAt1300.size());
-        assertTrue(resultAt1300.contains("Акробатика для детей")); // Проверяем, что группа есть в результате
-
-        Set<String> resultAt1400 = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, new TimeOfDay(14, 0));
-        assertNull(resultAt1400); // В 14:00 занятий нет — метод должен вернуть null
+        assertEquals(1, mondaySession.size()); //за понедельник в 13:00 вернулось одно занятие
+        assertTrue(timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, timeWithoutSession).isEmpty());//Проверить, что за понедельник в 14:00 не вернулось занятий
     }
 
     @Test
@@ -96,7 +96,7 @@ public class TimetableTest {
         timetable.addNewTrainingSession(session); // Повторное добавление
 
 
-        Set<String> sessionsAt1300 = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, new TimeOfDay(13, 0));
+        Set<TrainingSession> sessionsAt1300 = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.MONDAY, new TimeOfDay(13, 0));
         assertEquals(1, sessionsAt1300.size()); // Должна быть только одна запись
     }
 
@@ -116,7 +116,7 @@ public class TimetableTest {
         timetable.addNewTrainingSession(session2);
 
 
-        Map<TimeOfDay, Set<String>> fridaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.FRIDAY);
+        Map<TimeOfDay, Set<TrainingSession>> fridaySessions = timetable.getTrainingSessionsForDay(DayOfWeek.FRIDAY);
 
 
         assertEquals(2, fridaySessions.size());
@@ -133,7 +133,7 @@ public class TimetableTest {
     }
 
     @Test
-    void testMultipleGroupsAtSameTime() {
+    void getMultipleGroupsAtSameTime() {
         Timetable timetable = new Timetable();
 
         Group group1 = new Group("Йога для начинающих", Age.ADULT, 60);
@@ -149,11 +149,11 @@ public class TimetableTest {
         timetable.addNewTrainingSession(session1);
         timetable.addNewTrainingSession(session2);
 
-        Set<String> sessions = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.WEDNESDAY, new TimeOfDay(18, 30));
-        assertNotNull(sessions);
+        Set<TrainingSession> sessions = timetable.getTrainingSessionsForDayAndTime(DayOfWeek.WEDNESDAY, new TimeOfDay(18, 30));
+
         assertEquals(2, sessions.size());
-        assertTrue(sessions.contains("Йога для начинающих"));
-        assertTrue(sessions.contains("Продвинутая йога"));
+        assertTrue(sessions.contains(session1));
+        assertTrue(sessions.contains(session2));
     }
 
     @Test
@@ -171,6 +171,7 @@ public class TimetableTest {
         assertEquals(coach, entry.getKey());
         assertEquals(1, entry.getValue().intValue());
     }
+
     @Test
     void testGetCountByCoachesSorting() {
         Timetable timetable = new Timetable();
@@ -204,6 +205,7 @@ public class TimetableTest {
         assertEquals(coach2, second.getKey());
         assertEquals(2, second.getValue().intValue());
     }
+
     @Test
     void testGetCountByCoachesSameCount() {
         Timetable timetable = new Timetable();
@@ -233,7 +235,4 @@ public class TimetableTest {
         assertEquals(1, first.getValue().intValue());
         assertEquals(1, second.getValue().intValue());
     }
-
-
-
 }
